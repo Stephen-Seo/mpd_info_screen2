@@ -1,5 +1,8 @@
 # Upcoming Changes
 
+Fix bundled build if host did not have expat installed (build should now just
+build the downloaded expat and use it where necessary).
+
 # Version 1.24.22
 
 Fix build if project was not cloned from git repository (CMake files, minor
