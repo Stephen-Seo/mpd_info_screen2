@@ -1,5 +1,7 @@
 # Upcoming Changes
 
+Fix comment documenting flags used in Args class.
+
 # Version 1.25.0
 
 Fix bundled build if host did not have expat installed (build should now just
