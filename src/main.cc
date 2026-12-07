@@ -126,7 +126,9 @@ int main(int argc, char **argv) {
       LOG_PRINT(args.get_log_level(), LogLevel::VERBOSE,
                 "VERBOSE: Attempting login...");
       std::string passwd;
-      {
+      if (auto pass_opt = disp->fetch_prompted_pass(); pass_opt.has_value()) {
+        passwd = pass_opt.value();
+      } else {
         std::ifstream ifs(args.get_password_file().value());
         if (!ifs.good()) {
           LOG_PRINT(args.get_log_level(), LogLevel::ERROR,
@@ -144,18 +146,25 @@ int main(int argc, char **argv) {
       }
       if (!cli.attempt_auth(passwd)) {
         disp->set_failed_auth();
+        disp->clear_cached_pass();
+      } else if (args.get_flags().test(6)) {
+        disp->set_cached_pass(passwd);
       }
     } else {
       auto fetched_pass = disp->fetch_prompted_pass();
       if (fetched_pass.has_value()) {
         if (!cli.attempt_auth(fetched_pass.value())) {
+          disp->clear_cached_pass();
           disp->request_password_prompt();
         } else {
           if (set_fps != TARGET_FPS) {
             SetTargetFPS(TARGET_FPS);
             set_fps = TARGET_FPS;
           }
-          disp->clear_cached_pass();
+
+          if (!args.get_flags().test(6)) {
+            disp->clear_cached_pass();
+          }
         }
         LOG_PRINT(args.get_log_level(), LogLevel::VERBOSE,
                   "VERBOSE: Login attempted.");
@@ -225,7 +234,11 @@ int main(int argc, char **argv) {
                               : args.get_host_ip_addr(),
                           args.get_host_port(), args.get_log_level(),
                           args.is_using_unix_socket());
+          auto cached_pass = disp->fetch_prompted_pass();
           disp.emplace(args.get_flags(), args.get_log_level());
+          if (cached_pass.has_value()) {
+            disp->set_cached_pass(cached_pass.value());
+          }
 
           // Force an update on MPDClient to attempt a connection.
           cli.update();
