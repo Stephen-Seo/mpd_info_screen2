@@ -424,7 +424,10 @@ void MPDDisplay::set_cached_pass(std::string pass) {
 
 void MPDDisplay::set_failed_auth() { flags.set(5); }
 
-void MPDDisplay::clear_cached_pass() { cached_pass.clear(); }
+void MPDDisplay::clear_cached_pass() {
+  cached_pass.clear();
+  flags.reset(4);
+}
 
 float MPDDisplay::scaled_font_size(const Args &args) {
   const auto &flags = args.get_flags();
