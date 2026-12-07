@@ -2,6 +2,8 @@
 
 Fix comment documenting flags used in Args class.
 
+Minor refactorings related to `--cache-password` behavior.
+
 # Version 1.25.0
 
 Fix bundled build if host did not have expat installed (build should now just
