@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.31)
 project(mpd_info_screen2 CXX)
 
-set(LIBFFI_VERSION "3.8.2")
+set(LIBFFI_VERSION "3.8.3")
 set(LIBFFI_DOWNLOAD_URL "https://github.com/libffi/libffi/archive/refs/tags/v${LIBFFI_VERSION}.tar.gz")
-set(LIBFFI_SHA256SUM "613aa7d9f09d1971d67377389a67f833328d5b2d9d9eed621a328e00e1d37df3")
+set(LIBFFI_SHA256SUM "06eacd3a1ff757683b29985b2515e313a6aff09946f8ed56e07da77a2153943f")
 
 set(WAYLAND_VERSION "1.26.0")
 set(WAYLAND_DOWNLOAD_URL "https://gitlab.freedesktop.org/wayland/wayland/-/releases/${WAYLAND_VERSION}/downloads/wayland-${WAYLAND_VERSION}.tar.xz")
@@ -272,6 +272,21 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/li
 add_custom_target(LIBFFI DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib64/libffi.a")
 set_target_properties(LIBFFI PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_CURRENT_BINARY_DIR}/third_party/libffi-${LIBFFI_VERSION};${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT")
 
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/native/PREFIX_OUT/lib/libexpat.a"
+    COMMAND mkdir -p "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat_native"
+    COMMAND mkdir -p "${CMAKE_CURRENT_BINARY_DIR}/third_party/native/PREFIX_OUT"
+    COMMAND test -e "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/expat-${EXPAT_VERSION}.tar.lz" || curl -o "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/expat-${EXPAT_VERSION}.tar.lz" -L "${EXPAT_DOWNLOAD_URL}"
+    COMMAND echo "Checking third_party/expat-${EXPAT_VERSION}.tar.lz sha256sum..."
+    COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/expat-${EXPAT_VERSION}.tar.lz" | grep "${EXPAT_SHA256SUM}"
+    COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/expat-${EXPAT_VERSION}.tar.lz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat_native"
+    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat_native/expat-${EXPAT_VERSION}" && ./buildconf.sh && ./configure --prefix=${CMAKE_CURRENT_BINARY_DIR}/third_party/native/PREFIX_OUT --enable-static=yes --enable-shared=no
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat_native/expat-${EXPAT_VERSION}"
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat_native/expat-${EXPAT_VERSION}" install
+    VERBATIM)
+
+add_custom_target(LIBEXPATNATIVE DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/native/PREFIX_OUT/lib/libexpat.a")
+set_target_properties(LIBEXPATNATIVE PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat_native")
+
 add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/native/PREFIX_OUT/bin/wayland-scanner"
     COMMAND mkdir -p "${CMAKE_CURRENT_BINARY_DIR}/third_party/native"
     COMMAND mkdir -p "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/pkgconfig"
@@ -289,6 +304,7 @@ add_custom_target(WAYLAND_SCANNER DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_par
 set_target_properties(WAYLAND_SCANNER PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_CURRENT_BINARY_DIR}/third_party/native")
 
 add_dependencies(WAYLAND_SCANNER LIBFFINATIVE)
+add_dependencies(WAYLAND_SCANNER LIBEXPATNATIVE)
 
 add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libwayland-server.a"
     COMMAND mkdir -p "${CMAKE_CURRENT_BINARY_DIR}/third_party"

@@ -65,6 +65,13 @@ If MPD requires a password to authenticate with, \fBmpd_info_screen2\fR will
 read the file specified by \fB\-\-pfile=<filename>\fR to get the password and
 will use it to authenticate with MPD.
 .TP
+.BR --cache-password
+This option makes \fBmpd_info_screen2\fR cache the password such that any
+password input through the prompt or fetched from the password-file is kept in
+memory for re-authentication should the connection to MPD is reset. Note that if
+this cached password somehow fails, it is cleared and the password is prompted
+again (or fetched from pfile again if \fB\-\-pfile=<filename>\fR is used).
+.TP
 .BR --no-scale-fill
 When drawing the album art, \fBmpd_info_screen2\fR will not scale the album art
 to the window if this is specified.

@@ -188,6 +188,8 @@ Args::Args(int argc, char **argv)
                            "is the default behavior.");
     } else if (std::strncmp("--pfile=", argv[0], 8) == 0) {
       password_file = std::string(argv[0] + 8);
+    } else if (std::strcmp("--cache-password", argv[0]) == 0) {
+      flags.set(6);
     } else if (std::strcmp("--no-scale-fill", argv[0]) == 0) {
       flags.set(7);
     } else if (std::strcmp("--align-album-art-left", argv[0]) == 0) {
@@ -436,6 +438,8 @@ void Args::print_usage() {
       "  --pprompt : deprecated; it is the default to prompt for password");
   PrintHelper::println(
       "  --pfile=<filename> : get password from specified file");
+  PrintHelper::println(
+      "  --cache-password : enables caching the password to memory");
   PrintHelper::println(
       "  --no-scale-fill : don't scale fill the album art to the window");
   PrintHelper::println(

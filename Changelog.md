@@ -1,5 +1,14 @@
 # Upcoming Changes
 
+Fix bundled build if host did not have expat installed (build should now just
+build the downloaded expat and use it where necessary).
+
+Add arg `--cache-password` and update man page with details about it.
+
+Update bundled dependencies:
+
+ - libffi 3.8.2 -> 3.8.3
+
 # Version 1.24.22
 
 Fix build if project was not cloned from git repository (CMake files, minor

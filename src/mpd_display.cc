@@ -416,6 +416,12 @@ std::optional<std::string> MPDDisplay::fetch_prompted_pass() {
   }
 }
 
+void MPDDisplay::set_cached_pass(std::string pass) {
+  cached_pass = pass;
+  flags.set(4);
+  flags.reset(3);
+}
+
 void MPDDisplay::set_failed_auth() { flags.set(5); }
 
 void MPDDisplay::clear_cached_pass() { cached_pass.clear(); }
