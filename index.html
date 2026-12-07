@@ -80,6 +80,15 @@ password again.</p>
 <strong>--pfile=&lt;filename&gt;</strong> to get the password and will
 use it to authenticate with MPD.</p>
 </dd>
+<dt><strong>--cache-password</strong></dt>
+<dd>
+<p>This option makes <strong>mpd_info_screen2</strong> cache the
+password such that any password input through the prompt or fetched from
+the password-file is kept in memory for re-authentication should the
+connection to MPD is reset. Note that if this cached password somehow
+fails, it is cleared and the password is prompted again (or fetched from
+pfile again if <strong>--pfile=&lt;filename&gt;</strong> is used).</p>
+</dd>
 <dt><strong>--no-scale-fill</strong></dt>
 <dd>
 <p>When drawing the album art, <strong>mpd_info_screen2</strong> will
