@@ -151,9 +151,11 @@ int main(int argc, char **argv) {
       if (!cli.attempt_auth(passwd)) {
         disp->set_failed_auth();
         disp->clear_cached_pass();
-      } else if (args.get_flags().test(6)) {
+      } else {
         authed_once = true;
-        disp->set_cached_pass(passwd);
+        if (args.get_flags().test(6)) {
+          disp->set_cached_pass(passwd);
+        }
       }
     } else {
       auto fetched_pass = disp->fetch_prompted_pass();
