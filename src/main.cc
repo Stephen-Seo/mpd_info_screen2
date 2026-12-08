@@ -288,6 +288,7 @@ int main(int argc, char **argv) {
       LOG_PRINT(LogLevel::ERROR, LogLevel::ERROR,
                 "ERROR: Failed to reconnect after {} attempts, stopping...",
                 MAX_RECONNECT_ATTEMPTS);
+      return_error = true;
       break;
     } else if (cli.is_ok() && message) {
       message.reset();
