@@ -1,5 +1,18 @@
 # Upcoming Changes
 
+Fix comment documenting flags used in Args class.
+
+Minor refactorings related to `--cache-password` behavior.
+
+When reconnecting and re-showing the password-prompt, add a timeout (default 1
+minute). If the timeout is reached, the program stops.
+
+If `--pfile=...` fails to auth, then stop the program after 1 second.
+
+On auth-failure, if the program stops, then return non-zero error condition.
+Normally closing the program after auth should result in the program returning
+zero for success. Return non-zero if all reconnect attempts fail.
+
 # Version 1.25.0
 
 Fix bundled build if host did not have expat installed (build should now just
