@@ -4,6 +4,9 @@ Fix comment documenting flags used in Args class.
 
 Minor refactorings related to `--cache-password` behavior.
 
+When reconnecting and re-showing the password-prompt, add a timeout (default 1
+minute). If the timeout is reached, the program stops.
+
 # Version 1.25.0
 
 Fix bundled build if host did not have expat installed (build should now just
