@@ -151,6 +151,10 @@ int main(int argc, char **argv) {
       if (!cli.attempt_auth(passwd)) {
         disp->set_failed_auth();
         disp->clear_cached_pass();
+        if (!auth_timeout.has_value()) {
+          auth_timeout =
+              std::chrono::steady_clock::now() + std::chrono::seconds(1);
+        }
       } else {
         authed_once = true;
         if (args.get_flags().test(6)) {
@@ -292,7 +296,8 @@ int main(int argc, char **argv) {
       if (auth_timeout.has_value() &&
           auth_timeout.value() < std::chrono::steady_clock::now()) {
         LOG_PRINT(args.get_log_level(), LogLevel::ERROR,
-                  "ERROR: Timed out re-connect attempt with password prompt!");
+                  "ERROR: Timed out re-connect attempt (or --pfile=... auth "
+                  "failed)!");
         break;
       }
     }
