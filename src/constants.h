@@ -49,6 +49,8 @@ constexpr float FONT_SCALE_FACTOR_MAX = 10.0F;
 constexpr std::chrono::seconds RECONNECT_INTERVAL = std::chrono::seconds(5);
 constexpr int MAX_RECONNECT_ATTEMPTS = 5;
 constexpr int MAX_IMAGE_LOAD_FAILURE = 5;
+constexpr std::chrono::minutes RECONNECT_PROMPT_TIMEOUT =
+    std::chrono::minutes(1);
 
 #define LOG_PRINT(setting, level, msg, ...)               \
   if (log_level_can_log(setting, level)) {                \
