@@ -11,7 +11,7 @@ If `--pfile=...` fails to auth, then stop the program after 1 second.
 
 On auth-failure, if the program stops, then return non-zero error condition.
 Normally closing the program after auth should result in the program returning
-zero for success.
+zero for success. Return non-zero if all reconnect attempts fails.
 
 # Version 1.25.0
 
