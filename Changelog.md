@@ -1,5 +1,7 @@
 # Upcoming Changes
 
+# Version 1.25.1
+
 Fix comment documenting flags used in Args class.
 
 Minor refactorings related to `--cache-password` behavior.
