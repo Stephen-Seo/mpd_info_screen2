@@ -123,9 +123,10 @@ int main(int argc, char **argv) {
   // Used to timeout re-auth on reconnect.
   bool authed_once = false;
   std::optional<std::chrono::steady_clock::time_point> auth_timeout;
+  bool return_error = false;
 
   const auto do_auth = [&args, &cli, &disp, &set_fps, &authed_once,
-                        &auth_timeout]() {
+                        &auth_timeout, &return_error]() {
     if (args.get_password_file().has_value()) {
       LOG_PRINT(args.get_log_level(), LogLevel::VERBOSE,
                 "VERBOSE: Attempting login...");
@@ -157,6 +158,7 @@ int main(int argc, char **argv) {
         }
       } else {
         authed_once = true;
+        return_error = false;
         if (args.get_flags().test(6)) {
           disp->set_cached_pass(passwd);
         }
@@ -170,6 +172,7 @@ int main(int argc, char **argv) {
         } else {
           authed_once = true;
           auth_timeout.reset();
+          return_error = false;
           if (set_fps != TARGET_FPS) {
             SetTargetFPS(TARGET_FPS);
             set_fps = TARGET_FPS;
@@ -191,6 +194,7 @@ int main(int argc, char **argv) {
           auth_timeout =
               std::chrono::steady_clock::now() + RECONNECT_PROMPT_TIMEOUT;
         }
+        return_error = true;
       }
     }
   };
@@ -298,6 +302,7 @@ int main(int argc, char **argv) {
         LOG_PRINT(args.get_log_level(), LogLevel::ERROR,
                   "ERROR: Timed out re-connect attempt (or --pfile=... auth "
                   "failed)!");
+        return_error = true;
         break;
       }
     }
@@ -318,5 +323,5 @@ int main(int argc, char **argv) {
 
   CloseWindow();
 
-  return 0;
+  return return_error ? 3 : 0;
 }
