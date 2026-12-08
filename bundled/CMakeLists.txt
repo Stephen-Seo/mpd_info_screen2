@@ -21,9 +21,9 @@ set(BISON_VERSION "3.8.2")
 set(BISON_DOWNLOAD_URL "https://mirrors.ocf.berkeley.edu/gnu/bison/bison-${BISON_VERSION}.tar.xz")
 set(BISON_SHA256SUM "9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2")
 
-set(LIBXKBCOMMON_VERSION "1.13.2")
+set(LIBXKBCOMMON_VERSION "1.13.3")
 set(LIBXKBCOMMON_DOWNLOAD_URL "https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-${LIBXKBCOMMON_VERSION}.tar.gz")
-set(LIBXKBCOMMON_SHA256SUM "acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528")
+set(LIBXKBCOMMON_SHA256SUM "b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2")
 
 set(XORG_UTIL_MACROS_VERSION "1.20.2")
 set(XORG_UTIL_MACROS_DOWNLOAD_URL "https://www.x.org/releases/individual/util/util-macros-${XORG_UTIL_MACROS_VERSION}.tar.xz")
