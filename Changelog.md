@@ -1,5 +1,9 @@
 # Upcoming Changes
 
+Update bundled dependencies:
+
+ - libxkbcommon 1.13.2 -> 1.13.3
+
 # Version 1.25.1
 
 Fix comment documenting flags used in Args class.
