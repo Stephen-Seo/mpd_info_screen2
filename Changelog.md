@@ -1,5 +1,7 @@
 # Upcoming Changes
 
+# Version 1.25.2
+
 Update bundled dependencies:
 
  - libxkbcommon 1.13.2 -> 1.13.3
