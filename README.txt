@@ -36,6 +36,7 @@ Usage:
   --align-text-right : Aligns the text to the right
   --pprompt : deprecated; it is the default to prompt for password
   --pfile=<filename> : get password from specified file
+  --cache-password : enables caching the password to memory
   --no-scale-fill : don't scale fill the album art to the window
   --align-album-art-left : align the album art to the left
   --align-album-art-right: align the album art to the right
