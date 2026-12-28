@@ -787,9 +787,10 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/li
     COMMAND echo "Checking third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2 sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2" | grep "${FONTCONFIG_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND env CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} PKG_CONFIG_PATH="${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/pkgconfig:${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/share/pkgconfig" meson setup --buildtype release --sysconfdir=/etc --prefix=/usr --mandir=/usr/share/man --default-library=static -D doc=disabled -D nls=disabled -D tests=disabled -D tests-external-fonts=disabled -D tools=disabled "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build" "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-main"
+    COMMAND env PKG_CONFIG_PATH="${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/pkgconfig:${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/share/pkgconfig" meson setup --buildtype release --sysconfdir=/etc --prefix=/usr --mandir=/usr/share/man --default-library=static -D doc=disabled -D nls=disabled -D tests=disabled -D tests-external-fonts=disabled -D tools=disabled "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,--native-file>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,${MESON_CROSS_FILE}>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,--cross-file>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,${MESON_CROSS_FILE}>" "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build" "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-main"
     COMMAND ninja -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build"
     COMMAND install -D -m444 "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build/libfontconfig.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a"
+    COMMAND_EXPAND_LISTS
     VERBATIM)
 
 add_custom_target(LIBFONTCONFIG DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a")
@@ -798,6 +799,9 @@ set_target_properties(LIBFONTCONFIG PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_C
 add_dependencies(LIBFONTCONFIG LIBEXPAT)
 add_dependencies(LIBFONTCONFIG LIBFREETYPE2)
 add_dependencies(LIBFONTCONFIG LIBHARFBUZZ)
+if(CROSS_COMP_ENABLED)
+    add_dependencies(LIBFONTCONFIG MESON_CROSS)
+endif()
 
 add_dependencies(mpd_info_screen2 LIBFONTCONFIG)
 add_dependencies(unittests LIBFONTCONFIG)
