@@ -125,9 +125,9 @@ set(HARFBUZZ_SHA256SUM "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba
 set(FREETYPE_TAG "VER-2-15-0")
 set(FREETYPE_SHA256SUM "0e0e5635e47cb38b446265262b53a5a5f457958ae55da206ad621020f6d34290")
 
-set(FONTCONFIG_VERSION "2.18.4")
+set(FONTCONFIG_VERSION "2.19.0")
 set(FONTCONFIG_DOWNLOAD_URL "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/${FONTCONFIG_VERSION}/fontconfig-${FONTCONFIG_VERSION}.tar.bz2?ref_type=tags")
-set(FONTCONFIG_SHA256SUM "f10495c6d8cad87089b9bfa583491a7ef63180a7be19339e1f02c60c4f35a152")
+set(FONTCONFIG_SHA256SUM "fd1e8b508eaeb855c3aff1091b12b54fad1e3ef90da74144ac23b8d4c1888fda")
 
 set(mpd_info_screen2_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/main.cc
@@ -206,16 +206,6 @@ if(NOT DEFINED CROSS_CXX)
 endif()
 if(DEFINED CROSS_HOST)
     set(CROSS_HOST_FLAG "--host=${CROSS_HOST}")
-endif()
-if(CROSS_VA_COPY_ENABLED)
-    message(STATUS "NOTICE: set ac_cv_va_copy=yes for fontconfig")
-    set(CROSS_VA_COPY_ENV "ac_cv_va_copy=yes")
-elseif(DEFINED CROSS_VA_COPY_ENABLED AND NOT CROSS_VA_COPY_ENABLED)
-    message(STATUS "NOTICE: set ac_cv_va_copy=no for fontconfig")
-    set(CROSS_VA_COPY_ENV "ac_cv_va_copy=no")
-else()
-    message(STATUS "NOTICE: When compiling fontconfig, setting ac_cv_va_copy=yes")
-    set(CROSS_VA_COPY_ENV "ac_cv_va_copy=yes")
 endif()
 
 if(CROSS_COMP_ENABLED)
@@ -661,8 +651,9 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT
     COMMAND echo "Checking third_party/expat-${EXPAT_VERSION}.tar.lz sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/expat-${EXPAT_VERSION}.tar.lz" | grep "${EXPAT_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/expat-${EXPAT_VERSION}.tar.lz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./buildconf.sh && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./configure --prefix=/usr --sysconfdir=/etc --mandir=/usr/share/man --enable-static=yes --enable-shared=no ${CROSS_HOST_FLAG}
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}"
+    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./buildconf.sh && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./configure "--prefix=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" --sysconfdir=/etc --mandir=/usr/share/man --enable-static=yes --enable-shared=no --without-docbook --without-xmlwf ${CROSS_HOST_FLAG}
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}" lib
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}" install
     VERBATIM)
 
 add_custom_target(LIBEXPAT DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib/.libs/libexpat.a")
@@ -674,8 +665,9 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_V
     COMMAND echo "Checking third_party/zlib-${ZLIB_VERSION}.tar.xz sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/zlib-${ZLIB_VERSION}.tar.xz" | grep "${ZLIB_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/zlib-${ZLIB_VERSION}.tar.xz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./configure --prefix=/usr --static
+    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./configure "--prefix=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" --static
     COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}"
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}" install
     VERBATIM)
 
 add_custom_target(LIBZLIB DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}/libz.a")
@@ -703,8 +695,9 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-$
     COMMAND echo "Checking third_party/bzip2-bzip2-${BZIP2_VERSION}.tar.gz sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/bzip2-bzip2-${BZIP2_VERSION}.tar.gz" | grep "${BZIP2_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/bzip2-bzip2-${BZIP2_VERSION}.tar.gz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND sed -i -e "/^CC=/cCC=${CROSS_CC}" -e "/^AR=/cAR=${CROSS_AR}" -e "/^RANLIB=/cRANLIB=${CROSS_RANLIB}" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/Makefile"
+    COMMAND sed -i -e "/^CC=/cCC=${CROSS_CC}" -e "/^AR=/cAR=${CROSS_AR}" -e "/^RANLIB=/cRANLIB=${CROSS_RANLIB}" -e "/^PREFIX=/cPREFIX=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/Makefile"
     COMMAND CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}" libbz2.a
+    COMMAND CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}" install
     VERBATIM)
 
 add_custom_target(LIBBZIP2 DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/libbz2.a")
@@ -719,8 +712,9 @@ add_custom_command(
     COMMAND echo "Checking third_party/brotli-${BROTLI_VERSION}.tar.gz sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/brotli-${BROTLI_VERSION}.tar.gz" | grep "${BROTLI_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/brotli-${BROTLI_VERSION}.tar.gz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} cmake -S "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}" -B "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=Off
+    COMMAND CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} cmake -S "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}" -B "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=Off -DCMAKE_INSTALL_PREFIX=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT
     COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD"
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD" install
     VERBATIM)
 
 add_custom_target(LIBBROTLI
@@ -735,8 +729,9 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBP
     COMMAND echo "Checking third_party/libpng-${LIBPNG_VERSION}.tar.xz sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libpng-${LIBPNG_VERSION}.tar.xz" | grep "${LIBPNG_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libpng-${LIBPNG_VERSION}.tar.xz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} CPPFLAGS=-I${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION} LDFLAGS=-L${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION} ./configure --prefix=/usr --enable-shared=no --enable-static=yes ${CROSS_HOST_FLAG}
+    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} CPPFLAGS=-I${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION} LDFLAGS=-L${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION} ./configure "--prefix=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" --enable-shared=no --enable-static=yes ${CROSS_HOST_FLAG}
     COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}"
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}" install
     VERBATIM)
 
 add_custom_target(LIBPNG DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}/.libs/libpng16.a")
@@ -750,8 +745,9 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HA
     COMMAND echo "Checking third_party/harfbuzz.${HARFBUZZ_VERSION}.tar.xz sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/harfbuzz-${HARFBUZZ_VERSION}.tar.xz" | grep "${HARFBUZZ_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/harfbuzz-${HARFBUZZ_VERSION}.tar.xz" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND env "PKG_CONFIG_PATH=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/pkgconfig" meson setup -D freetype=disabled -D glib=disabled -D gobject=disabled -D graphite2=disabled -D graphite=disabled -D icu=disabled -D cairo=disabled -D chafa=disabled -D png=disabled -D zlib=disabled -D fontations=disabled -D harfrust=disabled -D kbts=disabled -D icu_builtin=false -D experimental_api=false -D utilities=disabled -D tests=disabled -D benchmark=disabled -D docs=disabled --prefix "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" --buildtype release --prefer-static --default-library static --default-both-libraries static "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,--native-file>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,${MESON_CROSS_FILE}>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,--cross-file>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,${MESON_CROSS_FILE}>" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}"
+    COMMAND env "PKG_CONFIG_PATH=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/pkgconfig:${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/share/pkgconfig" meson setup -D freetype=disabled -D glib=disabled -D gobject=disabled -D graphite2=disabled -D graphite=disabled -D icu=disabled -D cairo=disabled -D chafa=disabled -D png=disabled -D zlib=disabled -D fontations=disabled -D harfrust=disabled -D kbts=disabled -D icu_builtin=false -D experimental_api=false -D utilities=disabled -D tests=disabled -D benchmark=disabled -D docs=disabled --prefix "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" --buildtype release --prefer-static --default-library static --default-both-libraries static "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,--native-file>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,${MESON_CROSS_FILE}>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,--cross-file>" "$<IF:$<STREQUAL:\"${MESON_CROSS_FILE}\",\"\">,,${MESON_CROSS_FILE}>" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}"
     COMMAND ninja -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD" lib
+    COMMAND ninja -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD" install
     COMMAND ln -s "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD/src/libharfbuzz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD/libharfbuzz.a"
     COMMAND_EXPAND_LISTS
     VERBATIM)
@@ -771,8 +767,9 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs
     COMMAND env "GIT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/../third_party/freetype_repo" git archive --format=tar "${FREETYPE_TAG}" | sha256sum | grep "${FREETYPE_SHA256SUM}"
     COMMAND git clone "file://${CMAKE_CURRENT_SOURCE_DIR}/../third_party/freetype_repo" "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype"
     COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype" && git checkout "${FREETYPE_TAG}"
-    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./autogen.sh && env CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} CPPFLAGS=-I${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/c/include\ -I${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}\ -I${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION} ./configure --prefix=/usr --sysconfdir=/etc --mandir=/usr/share/man --enable-static=yes --enable-shared=no ${CROSS_HOST_FLAG}
+    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype" && CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} ./autogen.sh && env CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} CPPFLAGS=-I${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/c/include\ -I${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}\ -I${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION} ./configure "--prefix=${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT" --sysconfdir=/etc --mandir=/usr/share/man --enable-static=yes --enable-shared=no ${CROSS_HOST_FLAG}
     COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype"
+    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype" install
     VERBATIM)
 
 add_custom_target(LIBFREETYPE2 DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs/.libs/libfreetype.a")
@@ -784,24 +781,19 @@ add_dependencies(LIBFREETYPE2 LIBBZIP2)
 add_dependencies(LIBFREETYPE2 LIBBROTLI)
 add_dependencies(LIBFREETYPE2 LIBPNG)
 
-add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src/.libs/libfontconfig.a"
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a"
     COMMAND mkdir -p "${CMAKE_CURRENT_BINARY_DIR}/third_party"
     COMMAND test -e "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2" || curl -o "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2" -L "${FONTCONFIG_DOWNLOAD_URL}"
     COMMAND echo "Checking third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2 sha256sum..."
     COMMAND sha256sum "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2" | grep "${FONTCONFIG_SHA256SUM}"
     COMMAND tar -xf "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fontconfig-${FONTCONFIG_VERSION}.tar.bz2" -C "${CMAKE_CURRENT_BINARY_DIR}/third_party"
-    COMMAND cd "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}" && env CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} EXPAT_CFLAGS=-I${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib EXPAT_LIBS=-L${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib/.libs\ -lexpat FREETYPE_CFLAGS=-I${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/include FREETYPE_LIBS=-L${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs/.libs\ -lfreetype LDFLAGS=-L${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}\ -L${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}\ -L${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}/.libs\ -L${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD\ -L${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD ${CROSS_VA_COPY_ENV} ./autogen.sh --sysconfdir=/etc --prefix=/usr --mandir=/usr/share/man --enable-static=yes --enable-shared=no ${CROSS_HOST_FLAG}
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/fc-lang"
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/fc-case"
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/fc-const"
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/fc-genericfamily"
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src" fcftalias.h
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src" fcobjshash.h
-    COMMAND make -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src" libfontconfig.la
+    COMMAND env CC=${CROSS_CC} CXX=${CROSS_CXX} AR=${CROSS_AR} RANLIB=${CROSS_RANLIB} PKG_CONFIG_PATH="${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/pkgconfig:${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/share/pkgconfig" meson setup --buildtype release --sysconfdir=/etc --prefix=/usr --mandir=/usr/share/man --default-library=static -D doc=disabled -D nls=disabled -D tests=disabled -D tests-external-fonts=disabled -D tools=disabled "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build" "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-main"
+    COMMAND ninja -C "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build"
+    COMMAND install -D -m444 "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig_build/libfontconfig.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a"
     VERBATIM)
 
-add_custom_target(LIBFONTCONFIG DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src/.libs/libfontconfig.a")
-set_target_properties(LIBFONTCONFIG PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}")
+add_custom_target(LIBFONTCONFIG DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a")
+set_target_properties(LIBFONTCONFIG PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-main")
 
 add_dependencies(LIBFONTCONFIG LIBEXPAT)
 add_dependencies(LIBFONTCONFIG LIBFREETYPE2)
@@ -827,11 +819,11 @@ endif()
 target_compile_options(mpd_info_screen2 PRIVATE -I${CMAKE_CURRENT_BINARY_DIR}/third_party/raylib-${RAYLIB_VERSION}/src -I${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}
     PRIVATE -Wall -Wformat -Wformat=2 -Wconversion -Wimplicit-fallthrough  -Werror=format-security  -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3  -D_GLIBCXX_ASSERTIONS  -fstrict-flex-arrays=3  -fstack-clash-protection -fstack-protector-strong  -Wl,-z,nodlopen -Wl,-z,noexecstack  -Wl,-z,relro -Wl,-z,now  -Wl,--as-needed -Wl,--no-copy-dt-needed-entriesa -fPIE -pie $<$<STREQUAL:"Release","${CMAKE_BUILD_TYPE}">:-O2 -DNDEBUG -fno-delete-null-pointer-checks -fno-strict-overflow -fno-strict-aliasing -ftrivial-auto-var-init=zero> $<$<STREQUAL:"Debug","${CMAKE_BUILD_TYPE}">:-Werror -Og -g> $<$<BOOL:${FORCE_DEBUG_FLAG}>:-g>
 )
-target_link_libraries(mpd_info_screen2 "${CMAKE_CURRENT_BINARY_DIR}/third_party/raylib_BUILD/raylib/libraylib.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src/.libs/libfontconfig.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib/.libs/libexpat.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs/.libs/libfreetype.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/libbz2.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlidec.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlienc.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlicommon.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}/.libs/libpng16.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}/libz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/gzip-${GZIP_VERSION}/lib/libgzip.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD/libharfbuzz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11-xcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libxcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXau.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXdmcp.a" ${EXTERNAL_GLFW_LINKER_LIBS})
+target_link_libraries(mpd_info_screen2 "${CMAKE_CURRENT_BINARY_DIR}/third_party/raylib_BUILD/raylib/libraylib.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib/.libs/libexpat.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs/.libs/libfreetype.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/libbz2.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlidec.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlienc.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlicommon.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}/.libs/libpng16.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}/libz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/gzip-${GZIP_VERSION}/lib/libgzip.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD/libharfbuzz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11-xcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libxcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXau.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXdmcp.a" ${EXTERNAL_GLFW_LINKER_LIBS})
 target_compile_options(unittests PRIVATE -I${CMAKE_CURRENT_BINARY_DIR}/third_party/raylib-${RAYLIB_VERSION}/src -I${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}
     PRIVATE -Wall -Wformat -Wformat=2 -Wconversion -Wimplicit-fallthrough  -Werror=format-security  -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3  -D_GLIBCXX_ASSERTIONS  -fstrict-flex-arrays=3  -fstack-clash-protection -fstack-protector-strong  -Wl,-z,nodlopen -Wl,-z,noexecstack  -Wl,-z,relro -Wl,-z,now  -Wl,--as-needed -Wl,--no-copy-dt-needed-entriesa -fPIE -pie $<$<STREQUAL:"Release","${CMAKE_BUILD_TYPE}">:-O2 -DNDEBUG -fno-delete-null-pointer-checks -fno-strict-overflow -fno-strict-aliasing -ftrivial-auto-var-init=zero> $<$<STREQUAL:"Debug","${CMAKE_BUILD_TYPE}">:-Werror -Og -g> $<$<BOOL:${FORCE_DEBUG_FLAG}>:-g>
 )
-target_link_libraries(unittests "${CMAKE_CURRENT_BINARY_DIR}/third_party/raylib_BUILD/raylib/libraylib.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/fontconfig-${FONTCONFIG_VERSION}/src/.libs/libfontconfig.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib/.libs/libexpat.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs/.libs/libfreetype.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/libbz2.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlidec.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlienc.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlicommon.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}/.libs/libpng16.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}/libz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/gzip-${GZIP_VERSION}/lib/libgzip.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD/libharfbuzz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11-xcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libxcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXau.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXdmcp.a" ${EXTERNAL_GLFW_LINKER_LIBS} atomic)
+target_link_libraries(unittests "${CMAKE_CURRENT_BINARY_DIR}/third_party/raylib_BUILD/raylib/libraylib.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libfontconfig.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/expat-${EXPAT_VERSION}/lib/.libs/libexpat.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/freetype/objs/.libs/libfreetype.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bzip2-bzip2-${BZIP2_VERSION}/libbz2.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlidec.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlienc.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/brotli-${BROTLI_VERSION}/BUILD/libbrotlicommon.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/libpng-${LIBPNG_VERSION}/.libs/libpng16.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/zlib-${ZLIB_VERSION}/libz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/gzip-${GZIP_VERSION}/lib/libgzip.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/harfbuzz-${HARFBUZZ_VERSION}/BUILD/libharfbuzz.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libX11-xcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libxcb.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXau.a" "${CMAKE_CURRENT_BINARY_DIR}/third_party/PREFIX_OUT/lib/libXdmcp.a" ${EXTERNAL_GLFW_LINKER_LIBS} atomic)
 
 if(EXISTS "/usr/bin/clang-format")
     add_custom_target(CLANG_FORMAT COMMAND /usr/bin/clang-format -i --style=file ${mpd_info_screen2_SOURCES} ${unittests_SOURCES} ${mpd_info_screen2_HEADERS}
