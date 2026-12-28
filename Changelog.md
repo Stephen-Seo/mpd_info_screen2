@@ -2,6 +2,10 @@
 
 Add flag `--pass-no-echo` to disabling echo of "\*" when password is inputted.
 
+Update bundled dependencies:
+
+ - fontconfig 2.18.4 -> 2.19.0
+
 # Version 1.25.2
 
 Update bundled dependencies:
