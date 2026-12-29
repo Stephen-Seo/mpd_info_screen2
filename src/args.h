@@ -88,6 +88,7 @@ class Args {
   // 23 - unix socket instead of address if set
   // 24 - align album art to the top
   // 25 - align album art to the bottom
+  // 26 - no echo when inputting password
   std::bitset<64> flags;
   std::unordered_set<std::string> font_blacklist_strings;
   std::unordered_set<std::string> font_whitelist_strings;

@@ -207,9 +207,15 @@ void MPDDisplay::update(MPDClient &cli, const Args &args) {
       }
     }
 
-    display_pass = std::string("password: ");
-    for ([[maybe_unused]] char _unused : cached_pass) {
-      display_pass.push_back('*');
+    if (args.get_flags().test(26)) {
+      if (display_pass != "password: (echo disabled)") {
+        display_pass = "password: (echo disabled)";
+      }
+    } else {
+      display_pass = "password: ";
+      for ([[maybe_unused]] char _unused : cached_pass) {
+        display_pass.push_back('*');
+      }
     }
 
     return;
