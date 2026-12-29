@@ -1,5 +1,7 @@
 # Upcoming Changes
 
+# Version 1.26.0
+
 Add flag `--pass-no-echo` to disabling echo of "\*" when password is inputted.
 
 Update bundled dependencies:
